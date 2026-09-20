@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Effects WASM · 星尘 Demo</title>
+
+    <!-- fabric.js v7 浏览器 ESM 构建，通过 importmap 暴露为裸模块名 -->
+    <script type="importmap">
+      {
+        "imports": {
+          "fabric": "https://cdn.jsdelivr.net/npm/fabric@7/dist/index.min.mjs"
+        }
+      }
+    </script>
+
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Effects WASM · GPU Shader Demo</h1>
+      <p>
+        特效由 <span class="badge">Rust + wasm-bindgen</span> 的
+        <span class="badge">WebGL2 GLSL 着色器</span> 计算；默认预览
+        <span class="badge">星尘闪烁</span>，画布由
+        <span class="badge">fabric.js v7</span> 驱动
+      </p>
+    </header>
+
+    <div class="layout">
+      <div class="panel">
+        <h2>1 · 选择图像</h2>
+        <label class="file-drop" id="drop">
+          <input type="file" id="file" accept="image/*" />
+          点击或拖入图片<br />（不选则使用内置示例图）
+        </label>
+
+        <h2 style="margin-top: 22px">2 · 特效</h2>
+        <div class="seg" id="effectSeg"></div>
+
+        <div style="margin-top: 18px" id="params"></div>
+
+        <label class="checkrow"
+          ><input type="checkbox" id="live" checked /> 拖动参数时实时预览</label
+        >
+
+        <div class="actions">
+          <button class="btn-primary" id="apply">应用特效</button>
+          <button class="btn-ghost" id="reset">显示原图</button>
+        </div>
+        <button
+          class="btn-ghost"
+          id="download"
+          style="
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+          "
+        >
+          下载结果 PNG（原生分辨率）
+        </button>
+
+        <div class="status" id="status">正在加载 WASM 与 fabric.js v7…</div>
+      </div>
+
+      <div class="panel">
+        <h2>交互画布（fabric.js v7）</h2>
+        <div class="toolbar">
+          <button id="fit">适应视图</button>
+          <button id="actual">1:1</button>
+          <button id="center">居中</button>
+          <span style="flex: 1"></span>
+          <button id="compare">按住对比原图</button>
+        </div>
+        <p class="hint">
+          可在画布上拖拽、缩放、旋转；滤镜由 GPU 着色器实时计算后作为图像源。
+        </p>
+        <div id="stageWrap">
+          <canvas id="stage"></canvas>
+        </div>
+        <div class="stat">
+          <span>原始尺寸：<b id="dim">—</b></span>
+          <span>GPU 渲染：<b id="time">—</b></span>
+          <span>后端：<b>WebGL2 / GLSL</b></span>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
