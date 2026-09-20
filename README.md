@@ -1,65 +1,68 @@
 <div align="center">
 
-  <h1><code>wasm-pack-template</code></h1>
+  <h1><code>effects-wasm</code></h1>
 
-  <strong>A template for kick starting a Rust and WebAssembly project using <a href="https://github.com/rustwasm/wasm-pack">wasm-pack</a>.</strong>
+  <strong>Rust + WebGL2 的 GPU 图像特效库，编译为 WebAssembly 在浏览器中运行。</strong>
 
-  <h3>
-    <a href="https://rustwasm.github.io/docs/wasm-pack/tutorials/npm-browser-packages/index.html">Tutorial</a>
-    <span> | </span>
-    <a href="https://discordapp.com/channels/442252698964721669/443151097398296587">Chat</a>
-  </h3>
-
-  <sub>Built with Rust and WebAssembly by <a href="https://rustwasm.github.io/">The Rust and WebAssembly Working Group</a></sub>
 </div>
 
-## About
+## 关于
 
-[Read this template tutorial][template-docs].
+特效由 Rust 编写的 WebGL2 GLSL 着色器计算，通过
+[wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) 导出为
+`GpuRenderer`，在浏览器中对 canvas / 图像做实时渲染。
 
-This template is designed for compiling Rust libraries into WebAssembly and
-publishing the resulting package to NPM.
+每个特效在 `src/gpu/effects/` 下用声明式的 `Stage` 列表描述单遍或多遍
+渲染流程；渲染管线（编译程序、上传纹理、ping-pong framebuffer 多遍
+渲染）由 `src/gpu/mod.rs` 统一处理。
 
-Be sure to check out [other `wasm-pack` tutorials online][tutorials] for other
-templates and usages of `wasm-pack`.
+内置约 37 种特效，包括：模糊、辉光、像素化、故障（glitch）、CRT、
+万花筒、半调网点、油画、浮雕、边缘检测、鱼眼、漩涡、波纹、移轴、
+星尘闪烁等。
 
-[tutorials]: https://rustwasm.github.io/docs/wasm-pack/tutorials/index.html
-[template-docs]: https://rustwasm.github.io/docs/wasm-pack/tutorials/npm-browser-packages/index.html
+`www/` 下附带一个演示页：用 fabric.js v7 驱动画布，可选图、切换特效、
+实时调节参数并导出结果。
 
-## Usage
+## 使用
 
-### Use `wasm-pack new` to Clone this Template
+### 构建
 
-```
-wasm-pack new my-project
-cd my-project
-```
-
-### Build with `wasm-pack build`
-
-```
-wasm-pack build
+```bash
+./scripts/build.sh        # wasm-pack build --target web --release，并同步到 www/pkg
 ```
 
-### Test in Headless Browsers with `wasm-pack test`
+等价于手动执行 `wasm-pack build --target web --release` 后把 `pkg/`
+复制到 `www/pkg`（演示页从 `www/pkg` 加载）。
 
+### 本地预览
+
+```bash
+./scripts/serve.sh        # 在 www/ 起静态服务器，默认 http://localhost:8080
 ```
+
+### 在 JS 中调用
+
+```js
+import init, { GpuRenderer } from "./pkg/effects_wasm.js";
+
+await init();
+const renderer = new GpuRenderer(canvas);
+renderer.set_source_image(img);          // 或 set_source(canvas)
+renderer.render("stardust", 0.5, 0, 0, 0, 0); // (特效名, p0..p4 参数槽)
+```
+
+### 测试
+
+```bash
 wasm-pack test --headless --firefox
 ```
 
-### Publish to NPM with `wasm-pack publish`
+## 依赖
 
-```
-wasm-pack publish
-```
-
-## Batteries Included
-
-* [`wasm-bindgen`](https://github.com/rustwasm/wasm-bindgen) for communicating
-  between WebAssembly and JavaScript.
-* [`console_error_panic_hook`](https://github.com/rustwasm/console_error_panic_hook)
-  for logging panic messages to the developer console.
-* `LICENSE-APACHE` and `LICENSE-MIT`: most Rust projects are licensed this way, so these are included for you.
+* [`wasm-bindgen`](https://github.com/rustwasm/wasm-bindgen) /
+  [`web-sys`](https://github.com/rustwasm/wasm-bindgen/tree/master/crates/web-sys)
+  —— WebAssembly 与 JavaScript / WebGL2 之间的桥接。
+* 演示页使用 [fabric.js v7](https://fabricjs.com/)（CDN 引入）。
 
 ## License
 
