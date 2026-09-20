@@ -69,11 +69,48 @@ function apply() {
 function setSource(drawable, w, h) {
   gpu.setSource(drawable, w, h);
   // 先把当前特效渲染进 glCanvas，再让 fabric 同步该元素并适配视图。
-  gpu.render(controls.getEffect(), paramSlots(controls.getEffect(), controls.getValues()));
+  gpu.render(
+    controls.getEffect(),
+    paramSlots(controls.getEffect(), controls.getValues()),
+  );
   viewer.syncSource();
   dimEl.textContent = `${w}×${h}`;
   apply();
 }
+
+// ---------- 内置图片 ----------
+// ponytail: 静态站点无法列目录，assets 里的图片在此手动登记；默认第 0 项。
+const PRESETS = [
+  { label: "1.png", url: "./assets/1.png" },
+  { label: "2.png", url: "./assets/2.png" },
+  { label: "示例图", url: null }, // null = 程序生成的内置示例
+];
+
+const presetSeg = document.getElementById("presetSeg");
+function loadPreset(p, btn) {
+  if (btn) {
+    presetSeg
+      .querySelectorAll("button")
+      .forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  if (!p.url) {
+    const sample = buildSampleImage();
+    setSource(sample.canvas, sample.width, sample.height);
+    return;
+  }
+  const img = new Image();
+  img.onload = () => setSource(img, img.naturalWidth, img.naturalHeight);
+  img.onerror = () => setStatus(`加载 ${p.url} 失败`, "err");
+  img.src = p.url;
+}
+const presetBtns = PRESETS.map((p) => {
+  const btn = document.createElement("button");
+  btn.textContent = p.label;
+  btn.addEventListener("click", () => loadPreset(p, btn));
+  presetSeg.appendChild(btn);
+  return btn;
+});
 
 // ---------- 文件加载 ----------
 const fileInput = document.getElementById("file");
@@ -100,6 +137,9 @@ drop.addEventListener("drop", (e) => {
 });
 
 function handleFile(file) {
+  presetSeg
+    .querySelectorAll("button")
+    .forEach((b) => b.classList.remove("active"));
   const img = new Image();
   img.onload = () => {
     URL.revokeObjectURL(img.src);
@@ -165,5 +205,17 @@ window.addEventListener("resize", () => {
 // ---------- 启动 ----------
 fitCanvasToContainer();
 setStatus("WebGL2 + fabric.js v7 已就绪", "ok");
-const sample = buildSampleImage();
-setSource(sample.canvas, sample.width, sample.height);
+// 默认加载 assets/1.png；失败（如未放到 assets 目录）则回退到内置示例图。
+const fallbackIdx = PRESETS.findIndex((p) => !p.url);
+const defaultImg = new Image();
+defaultImg.onload = () => {
+  presetBtns[0].classList.add("active");
+  setSource(defaultImg, defaultImg.naturalWidth, defaultImg.naturalHeight);
+};
+defaultImg.onerror = () => {
+  setStatus("未找到 ./assets/1.png，使用内置示例图", "err");
+  presetBtns[fallbackIdx]?.classList.add("active");
+  const sample = buildSampleImage();
+  setSource(sample.canvas, sample.width, sample.height);
+};
+defaultImg.src = PRESETS[0].url;
